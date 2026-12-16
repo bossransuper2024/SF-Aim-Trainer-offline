@@ -272,14 +272,15 @@ export class GameSession {
     const minD = cfg.minDistance || 10;
     const maxD = cfg.maxDistance || 26;
 
-    // Pick a non-overlapping lane position
-    let bestX = (Math.random() * 2 - 1) * 9.5;
+    // Pick a non-overlapping lane position (supports up to 12 bots cleanly)
+    const xSpan = 11.0;
+    let bestX = (Math.random() * 2 - 1) * xSpan;
     let bestZ = -(minD + Math.random() * (maxD - minD));
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const candX = (Math.random() * 2 - 1) * 9.5;
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const candX = (Math.random() * 2 - 1) * xSpan;
       const candZ = -(minD + Math.random() * (maxD - minD));
       const tooClose = this.targets.some(
-        (t) => t.alive && Math.hypot(t.pos.x - candX, t.pos.z - candZ) < 2.6
+        (t) => t.alive && Math.hypot(t.pos.x - candX, t.pos.z - candZ) < 2.0
       );
       if (!tooClose) {
         bestX = candX;

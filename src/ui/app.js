@@ -93,6 +93,9 @@ function getActiveScenarioConfig() {
   if (typeof state.prefs.botHpOverride === 'number' && state.prefs.botHpOverride > 0) {
     cfg.targetHp = state.prefs.botHpOverride;
   }
+  if (typeof state.prefs.botCountOverride === 'number' && state.prefs.botCountOverride >= 1) {
+    cfg.targetCount = state.prefs.botCountOverride;
+  }
   const stylePref = state.prefs.botStyle || 'auto';
   cfg.botStyle = stylePref === 'auto' ? base.defaultBotStyle || 'sf' : stylePref;
   return cfg;
@@ -191,7 +194,7 @@ function renderPlayView() {
       const changed = state.prefs.activeScenarioId !== sc.id;
       state.prefs = savePrefs({
         activeScenarioId: sc.id,
-        ...(changed ? { enemyDistanceOverride: null, botHpOverride: null } : {}),
+        ...(changed ? { enemyDistanceOverride: null, botHpOverride: null, botCountOverride: null } : {}),
       });
       renderPlayView();
     });
@@ -234,6 +237,8 @@ function renderPlayView() {
   $('play-dist-max-val').textContent = `${activeCfg.maxDistance}m`;
   $('play-bot-hp').value = activeCfg.targetHp;
   $('play-bot-hp-val').textContent = `${activeCfg.targetHp} HP`;
+  $('play-bot-count').value = activeCfg.targetCount;
+  $('play-bot-count-val').textContent = `${activeCfg.targetCount} ${activeCfg.targetCount === 1 ? 'bot' : 'bots'}`;
   $('play-bot-style').value = state.prefs.botStyle || 'auto';
   $('play-unli-ammo').checked = Boolean(state.prefs.infiniteAmmo);
 }
@@ -781,6 +786,7 @@ function wireUIEvents() {
       activePresetId: e.target.value,
       enemyDistanceOverride: null,
       botHpOverride: null,
+      botCountOverride: null,
     });
     renderPlayView();
   });
@@ -808,13 +814,22 @@ function wireUIEvents() {
     $('play-bot-hp-val').textContent = `${hp} HP`;
     state.prefs = savePrefs({ botHpOverride: hp });
   });
+  $('play-bot-count').addEventListener('input', (e) => {
+    const count = parseInt(e.target.value, 10);
+    $('play-bot-count-val').textContent = `${count} ${count === 1 ? 'bot' : 'bots'}`;
+    state.prefs = savePrefs({ botCountOverride: count });
+  });
   $('play-bot-style').addEventListener('change', (e) => {
     state.prefs = savePrefs({ botStyle: e.target.value });
   });
   $('play-dist-reset-btn').addEventListener('click', () => {
-    state.prefs = savePrefs({ enemyDistanceOverride: null, botHpOverride: null });
+    state.prefs = savePrefs({
+      enemyDistanceOverride: null,
+      botHpOverride: null,
+      botCountOverride: null,
+    });
     renderPlayView();
-    showToast('Reset enemy distance and Bot HP to scenario defaults.');
+    showToast('Reset enemy distance, Bot HP, and Bot count to scenario defaults.');
   });
 
   $('start-training-btn').addEventListener('click', startTrainingSession);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sf-aim-trainer-v1.0.7';
+const CACHE_NAME = 'sf-aim-trainer-v1.0.8';
 
 const PRECACHE_ASSETS = [
   './',

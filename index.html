@@ -113,6 +113,13 @@
                 </div>
               </div>
               <div class="field">
+                <label for="play-bot-count">How Many Bots</label>
+                <div class="range-row">
+                  <input id="play-bot-count" type="range" min="1" max="12" step="1" />
+                  <span id="play-bot-count-val" class="range-val"></span>
+                </div>
+              </div>
+              <div class="field">
                 <label for="play-bot-style">Bot Model Style</label>
                 <select id="play-bot-style">
                   <option value="auto">Scenario Default</option>
@@ -401,7 +408,7 @@
                   <option value="csgo">CS:GO Counter-Strafe &amp; Crouch Peek</option>
                   <option value="strafe">Strafe Tracking</option>
                   <option value="rush">Multi-Depth Rush</option>
-                  <option value="static">Static Flick Targets</option>
+                  <option value="static">Idle / Static Bots (Stationary)</option>
                 </select>
               </div>
               <div class="field">
@@ -412,9 +419,9 @@
                 </div>
               </div>
               <div class="field">
-                <label for="p-targets">Active Soldiers</label>
+                <label for="p-targets">How Many Bots</label>
                 <div class="range-row">
-                  <input id="p-targets" type="range" min="1" max="6" step="1" />
+                  <input id="p-targets" type="range" min="1" max="12" step="1" />
                   <span id="p-targets-val" class="range-val"></span>
                 </div>
               </div>

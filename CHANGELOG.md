@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## [1.0.8] - 2026-12-16
+### Added
+- Added **Idle Bots** scenario (`idle_bots`) with stationary CS:GO/SF bots for flicking and multi-bot drills.
+- Added **How Many Bots** (`#play-bot-count`, `1–12` bots) slider in the `Training Range` launch bar (persisted via `botCountOverride` in `localStorage`) and expanded `Custom Presets` bot count range to `1–12`.
+- Improved target spacing in `src/engine/gameSession.js` (`spawnOneTarget`) to support up to 12 simultaneous bots without overlap.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.0.8`.
+
 ## [1.0.7] - 2026-12-16
 ### Added
 - Added **CS:GO Counter-Strafe** scenario (`csgo_bots`) and `csgo` AI movement mode (`A-D counter-strafe peeks`, sharp `shot-stops`, and `tactical crouch-peeks`).
