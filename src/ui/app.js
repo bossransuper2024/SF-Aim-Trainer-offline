@@ -96,6 +96,9 @@ function getActiveScenarioConfig() {
   if (typeof state.prefs.botCountOverride === 'number' && state.prefs.botCountOverride >= 1) {
     cfg.targetCount = state.prefs.botCountOverride;
   }
+  if (typeof state.prefs.botSpeedOverride === 'number' && state.prefs.botSpeedOverride >= 0.5) {
+    cfg.strafeSpeed = state.prefs.botSpeedOverride;
+  }
   const stylePref = state.prefs.botStyle || 'auto';
   cfg.botStyle = stylePref === 'auto' ? base.defaultBotStyle || 'sf' : stylePref;
   return cfg;
@@ -194,7 +197,14 @@ function renderPlayView() {
       const changed = state.prefs.activeScenarioId !== sc.id;
       state.prefs = savePrefs({
         activeScenarioId: sc.id,
-        ...(changed ? { enemyDistanceOverride: null, botHpOverride: null, botCountOverride: null } : {}),
+        ...(changed
+          ? {
+              enemyDistanceOverride: null,
+              botHpOverride: null,
+              botCountOverride: null,
+              botSpeedOverride: null,
+            }
+          : {}),
       });
       renderPlayView();
     });
@@ -239,6 +249,9 @@ function renderPlayView() {
   $('play-bot-hp-val').textContent = `${activeCfg.targetHp} HP`;
   $('play-bot-count').value = activeCfg.targetCount;
   $('play-bot-count-val').textContent = `${activeCfg.targetCount} ${activeCfg.targetCount === 1 ? 'bot' : 'bots'}`;
+  const speedVal = activeCfg.strafeSpeed > 0 ? activeCfg.strafeSpeed : 0.5;
+  $('play-bot-speed').value = speedVal;
+  $('play-bot-speed-val').textContent = `${activeCfg.strafeSpeed} m/s`;
   $('play-bot-style').value = state.prefs.botStyle || 'auto';
   $('play-map-size').value = state.prefs.mapSize || 'standard';
   $('play-map-theme').value = state.prefs.mapTheme || 'tactical_day';
@@ -793,6 +806,7 @@ function wireUIEvents() {
       enemyDistanceOverride: null,
       botHpOverride: null,
       botCountOverride: null,
+      botSpeedOverride: null,
     });
     renderPlayView();
   });
@@ -825,6 +839,11 @@ function wireUIEvents() {
     $('play-bot-count-val').textContent = `${count} ${count === 1 ? 'bot' : 'bots'}`;
     state.prefs = savePrefs({ botCountOverride: count });
   });
+  $('play-bot-speed').addEventListener('input', (e) => {
+    const speed = parseFloat(e.target.value);
+    $('play-bot-speed-val').textContent = `${speed} m/s`;
+    state.prefs = savePrefs({ botSpeedOverride: speed });
+  });
   $('play-bot-style').addEventListener('change', (e) => {
     state.prefs = savePrefs({ botStyle: e.target.value });
   });
@@ -839,9 +858,10 @@ function wireUIEvents() {
       enemyDistanceOverride: null,
       botHpOverride: null,
       botCountOverride: null,
+      botSpeedOverride: null,
     });
     renderPlayView();
-    showToast('Reset enemy distance, Bot HP, and Bot count to scenario defaults.');
+    showToast('Reset enemy distance, Bot HP, Bot count, and Speed to scenario defaults.');
   });
 
   $('start-training-btn').addEventListener('click', startTrainingSession);

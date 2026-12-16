@@ -168,29 +168,22 @@ export class KovaakTarget {
       // Stationary floating orb with gentle ring spin
       this.vel.set(0, 0, 0);
     } else if (mode === 'kovaak_lr') {
-      // Classic KovaaK's 1-object Left <-> Right smooth strafe tracking
-      this.strafeTimer -= dt;
-      if (this.strafeTimer <= 0) {
-        this.strafeDir = -this.strafeDir;
-        this.strafeTimer = 0.9 + Math.random() * 1.4;
-      }
-
-      const targetVx = this.strafeDir * strafeSpeed;
-      this.vel.x += (targetVx - this.vel.x) * Math.min(1, 10 * dt);
+      // Straight Left <-> Right constant-speed sweep (no random mid-lane reversals)
+      this.vel.x = this.strafeDir * strafeSpeed;
       this.vel.y = 0;
       this.vel.z = 0;
       this.pos.x += this.vel.x * dt;
       this.pos.y = this.baseY;
       this.pos.z = this.baseZ;
 
-      if (this.pos.x > this.laneHalfWidth) {
+      if (this.pos.x >= this.laneHalfWidth) {
         this.pos.x = this.laneHalfWidth;
         this.strafeDir = -1;
-        this.vel.x = -Math.abs(this.vel.x);
-      } else if (this.pos.x < -this.laneHalfWidth) {
+        this.vel.x = -strafeSpeed;
+      } else if (this.pos.x <= -this.laneHalfWidth) {
         this.pos.x = -this.laneHalfWidth;
         this.strafeDir = 1;
-        this.vel.x = Math.abs(this.vel.x);
+        this.vel.x = strafeSpeed;
       }
     } else if (mode === 'kovaak_track' || mode === 'kovaak_switch') {
       this.strafeTimer -= dt;

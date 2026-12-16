@@ -8,6 +8,7 @@ const DEFAULT_PREFS = {
   enemyDistanceOverride: null,
   botHpOverride: null,
   botCountOverride: null,
+  botSpeedOverride: null,
   botStyle: 'auto',
   mapSize: 'standard',
   mapTheme: 'tactical_day',

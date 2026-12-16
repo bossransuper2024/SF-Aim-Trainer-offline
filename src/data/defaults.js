@@ -266,11 +266,11 @@ export const SCENARIOS = [
     name: "KovaaK's Smooth Track (1 Orb)",
     shortTag: "KOVAAK'S TRACK",
     description:
-      "Classic KovaaK's 1-object Left-Right tracking: keep your mouse on the single moving orb (hover or hold fire) to build Time-On-Target %.",
+      "Classic KovaaK's 1-object straight Left-to-Right tracking (no random reversals): stay on the single orb with adjustable orb speed.",
     durationSec: 60,
     targetCount: 1,
     movementMode: 'kovaak_lr',
-    strafeSpeed: 5.5,
+    strafeSpeed: 3.5,
     kJumpIntensity: 0,
     jumpFrequency: 0,
     airStrafeFactor: 0.9,

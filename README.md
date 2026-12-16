@@ -8,7 +8,7 @@ An offline-first **3D FPS Aim Trainer Progressive Web Application (PWA)** built 
 
 ## Features
 
-- **Offline-First PWA**: Precaches all 20 app files via `service-worker.js` (`sf-aim-trainer-v1.1.2`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
+- **Offline-First PWA**: Precaches all 20 app files via `service-worker.js` (`sf-aim-trainer-v1.1.3`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
 - **Map Size & Bright Map Themes**:
   - Switch between **Compact (CQB)**, **Standard Range**, **Large Range**, and **Wide Arena** sizes.
   - Switch between **Bright Daylight** (default), **KovaaK's Bright Grid**, **CS:GO Dust Daylight**, and **Tactical Night** range themes.

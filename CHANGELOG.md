@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## [1.1.3] - 2026-12-17
+### Changed
+- Updated `kovaak_lr` (`KovaaK's Smooth Track (1 Orb)`) in `src/engine/kovaakTarget.js` to sweep strictly straight left ↔ right at constant velocity (`0.5–10 m/s`) without random mid-lane reversals, reversing only at the arena boundaries.
+- Added **Orb / Bot Speed (m/s)** slider (`0.5–10 m/s`, step `0.5`) in the `Training Range` launch bar (persisted via `botSpeedOverride` in `localStorage`) so players can practice with slow/low orb speeds (`0.5–2.5 m/s`) or fast tracking.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.3`.
+
 ## [1.1.2] - 2026-12-16
 ### Changed
 - Updated **KovaaK's Smooth Track (1 Orb)** (`kovaaks_track`) to spawn **1 invincible orb** moving purely **left ↔ right** (`kovaak_lr`) at eye level (`y = 1.72m`) with continuous **hover-tracking + hold-fire** Time-On-Target % scoring (`ON TARGET ·` highlight) and `PURE AIM`.
