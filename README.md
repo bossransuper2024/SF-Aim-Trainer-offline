@@ -2,7 +2,7 @@
 
 An offline-first **3D FPS Aim Trainer Progressive Web Application (PWA)** built with HTML5, CSS3, JavaScript ES Modules, and a locally bundled **Three.js (`0.187.0`)** engine. Designed for Chrome and Microsoft Edge on Windows 10/11 and playable 100% offline after initial caching.
 
-**Live App (GitHub Pages):** `https://lowkeylang.github.io/SF-Aim-Trainer-offline/`
+**Live App (GitHub Pages):** `https://bossransuper2024.github.io/SF-Aim-Trainer-offline/`
 
 ---
 
