@@ -123,10 +123,29 @@
                 <label for="play-bot-style">Bot Model Style</label>
                 <select id="play-bot-style">
                   <option value="auto">Scenario Default</option>
+                  <option value="kovaak_orb">KovaaK's Neon Orb</option>
                   <option value="csgo_mixed">CS:GO Bots (CT &amp; T)</option>
                   <option value="csgo_ct">CS:GO Counter-Terrorist (CT)</option>
                   <option value="csgo_t">CS:GO Terrorist (T)</option>
                   <option value="sf">SF Tactical Soldier</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="play-map-size">Map Size</label>
+                <select id="play-map-size">
+                  <option value="compact">Compact (CQB)</option>
+                  <option value="standard">Standard Range</option>
+                  <option value="large">Large Range</option>
+                  <option value="arena">Wide Arena</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="play-map-theme">Map Theme</label>
+                <select id="play-map-theme">
+                  <option value="tactical_day">Bright Daylight</option>
+                  <option value="kovaaks_bright">KovaaK's Bright Grid</option>
+                  <option value="desert_dust">CS:GO Dust Daylight</option>
+                  <option value="tactical_dark">Tactical Night</option>
                 </select>
               </div>
               <div class="field" style="justify-content: flex-end; min-width: 150px">
@@ -406,6 +425,10 @@
                 <select id="p-mode">
                   <option value="kjump">K-Jump AI (Jump + Crouch Tuck + Air Strafe)</option>
                   <option value="csgo">CS:GO Counter-Strafe &amp; Crouch Peek</option>
+                  <option value="kovaak_grid">KovaaK's 1wall6targets (Floating Orbs)</option>
+                  <option value="kovaak_lr">KovaaK's Smooth Track (1 Orb Left-Right)</option>
+                  <option value="kovaak_track">KovaaK's Air Tracking (3D Orb Glide)</option>
+                  <option value="kovaak_switch">KovaaK's Target Switch (Fast 3D Orbs)</option>
                   <option value="strafe">Strafe Tracking</option>
                   <option value="rush">Multi-Depth Rush</option>
                   <option value="static">Idle / Static Bots (Stationary)</option>

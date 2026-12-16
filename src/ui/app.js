@@ -240,6 +240,8 @@ function renderPlayView() {
   $('play-bot-count').value = activeCfg.targetCount;
   $('play-bot-count-val').textContent = `${activeCfg.targetCount} ${activeCfg.targetCount === 1 ? 'bot' : 'bots'}`;
   $('play-bot-style').value = state.prefs.botStyle || 'auto';
+  $('play-map-size').value = state.prefs.mapSize || 'standard';
+  $('play-map-theme').value = state.prefs.mapTheme || 'tactical_day';
   $('play-unli-ammo').checked = Boolean(state.prefs.infiniteAmmo);
 }
 
@@ -541,7 +543,11 @@ function handleHudUpdate(hud) {
   $('hud-ammo').textContent = hud.infiniteAmmo ? `∞ / ${hud.magSize}` : `${hud.ammo} / ${hud.magSize}`;
   $('hud-reload-status').textContent = hud.isReloading
     ? `RELOADING (${hud.reloadTimer.toFixed(1)}s)`
-    : `${hud.isKJumping ? 'K-JUMP · ' : ''}${hud.infiniteAmmo ? 'UNLI AMMO · ' : ''}Spread: ${hud.spreadDeg.toFixed(2)}°`;
+    : `${hud.hoverTrack ? (hud.isOnTarget ? 'ON TARGET · ' : 'KEEP MOUSE ON ORB · ') : ''}${
+        hud.pureAim ? 'PURE AIM · ' : ''
+      }${hud.isKJumping ? 'K-JUMP · ' : ''}${
+        hud.infiniteAmmo ? 'UNLI AMMO · ' : ''
+      }Spread: ${hud.spreadDeg.toFixed(2)}°`;
 
   if (gameSession.activeSens?.dynamicCrosshair) {
     renderCrosshair($('hud-crosshair'), gameSession.activeSens, hud.isAds ? 0 : hud.spreadDeg);
@@ -821,6 +827,12 @@ function wireUIEvents() {
   });
   $('play-bot-style').addEventListener('change', (e) => {
     state.prefs = savePrefs({ botStyle: e.target.value });
+  });
+  $('play-map-size').addEventListener('change', (e) => {
+    state.prefs = savePrefs({ mapSize: e.target.value });
+  });
+  $('play-map-theme').addEventListener('change', (e) => {
+    state.prefs = savePrefs({ mapTheme: e.target.value });
   });
   $('play-dist-reset-btn').addEventListener('click', () => {
     state.prefs = savePrefs({

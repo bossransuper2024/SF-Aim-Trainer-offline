@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { buildTrainingRange } from './rangeBuilder.js';
+import { KovaakTarget } from './kovaakTarget.js';
 import { SoldierTarget } from './soldierTarget.js';
 import { WeaponSystem } from './weaponSystem.js';
 
@@ -15,21 +16,18 @@ export class GameSession {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(90, 16 / 9, 0.05, 140);
+    this.camera = new THREE.PerspectiveCamera(90, 16 / 9, 0.05, 180);
     this.scene.add(this.camera);
 
     this.rangeFx = buildTrainingRange(this.scene);
     this.environmentObjects = [];
-    this.scene.traverse((obj) => {
-      if (obj.isMesh && obj.userData.isEnvironment) {
-        this.environmentObjects.push(obj);
-      }
-    });
+    this.refreshEnvironmentObjects();
 
     this.weaponSystem = new WeaponSystem(this.camera, this.audio);
 
     this.targets = [];
     this.nextTargetId = 1;
+    this.trackRaycaster = new THREE.Raycaster();
     this.keys = {};
     this.running = false;
     this.paused = false;
@@ -63,6 +61,10 @@ export class GameSession {
       streak: 0,
       maxStreak: 0,
       reactionTimesMs: [],
+      trackingTimeSec: 0,
+      onTargetTimeSec: 0,
+      hoverTickAccum: 0,
+      isOnTarget: false,
     };
   }
 
@@ -202,11 +204,23 @@ export class GameSession {
     this.activeSens = sensConfig;
     this.prefs = prefs;
 
+    const sizeSpec = this.rangeFx.rebuild(
+      prefs.mapSize || 'standard',
+      prefs.mapTheme || 'tactical_day'
+    );
+    this.refreshEnvironmentObjects();
+    this.activeConfig = {
+      ...scenarioConfig,
+      laneHalfWidth: sizeSpec.laneHalfWidth,
+      maxArenaDepth: Math.abs(sizeSpec.backZ) - 3,
+    };
+
     this.weaponSystem.configure(
       weapon,
       sensConfig,
       prefs.showViewmodel !== false,
-      Boolean(prefs.infiniteAmmo)
+      Boolean(prefs.infiniteAmmo || scenarioConfig.invincible),
+      Boolean(scenarioConfig.pureAim)
     );
     this.stats = this.createEmptySessionStats();
     this.stats.timeLeftSec = scenarioConfig.durationSec;
@@ -260,6 +274,15 @@ export class GameSession {
     }
   }
 
+  refreshEnvironmentObjects() {
+    this.environmentObjects = [];
+    this.scene.traverse((obj) => {
+      if (obj.isMesh && obj.userData.isEnvironment) {
+        this.environmentObjects.push(obj);
+      }
+    });
+  }
+
   spawnInitialTargets() {
     const count = this.activeConfig.targetCount || 2;
     for (let i = 0; i < count; i++) {
@@ -269,11 +292,12 @@ export class GameSession {
 
   spawnOneTarget() {
     const cfg = this.activeConfig;
-    const minD = cfg.minDistance || 10;
-    const maxD = cfg.maxDistance || 26;
+    const maxDepth = cfg.maxArenaDepth || 42;
+    const minD = Math.min(cfg.minDistance || 10, maxDepth - 2);
+    const maxD = Math.min(Math.max(minD, cfg.maxDistance || 26), maxDepth);
 
-    // Pick a non-overlapping lane position (supports up to 12 bots cleanly)
-    const xSpan = 11.0;
+    // Pick a non-overlapping lane position scaled to map width
+    const xSpan = Math.max(5.5, (cfg.laneHalfWidth || 10.5) - 0.8);
     let bestX = (Math.random() * 2 - 1) * xSpan;
     let bestZ = -(minD + Math.random() * (maxD - minD));
     for (let attempt = 0; attempt < 24; attempt++) {
@@ -289,10 +313,15 @@ export class GameSession {
       }
     }
 
-    const soldier = new SoldierTarget(this.nextTargetId++, cfg);
-    soldier.spawnAt(bestX, bestZ);
-    this.scene.add(soldier.root);
-    this.targets.push(soldier);
+    const useKovaakOrb =
+      cfg.botStyle === 'kovaak_orb' ||
+      (!cfg.botStyle && String(cfg.movementMode || '').startsWith('kovaak_'));
+    const target = useKovaakOrb
+      ? new KovaakTarget(this.nextTargetId++, cfg)
+      : new SoldierTarget(this.nextTargetId++, cfg);
+    target.spawnAt(bestX, bestZ);
+    this.scene.add(target.root);
+    this.targets.push(target);
   }
 
   step(dt) {
@@ -313,6 +342,48 @@ export class GameSession {
 
     this.rangeFx.updateEffects(dt);
 
+    // KovaaK's 1-Orb Hover Tracking: stay mouse on the 1 moving orb continuously
+    if (this.activeConfig.hoverTrack) {
+      const origin = this.camera.position.clone();
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
+      this.trackRaycaster.set(origin, forward);
+      this.trackRaycaster.far = 120;
+      const hitboxMeshes = [];
+      for (const t of this.targets) {
+        if (t.alive) hitboxMeshes.push(...t.hitboxes);
+      }
+      const hits = this.trackRaycaster.intersectObjects(hitboxMeshes, false);
+      const onTarget = hits.length > 0;
+      this.stats.isOnTarget = onTarget;
+      this.stats.trackingTimeSec += dt;
+
+      for (const t of this.targets) {
+        if (typeof t.setTrackingHighlight === 'function') {
+          t.setTrackingHighlight(onTarget && hits[0].object.userData.targetId === t.id);
+        }
+      }
+
+      if (onTarget) {
+        this.stats.onTargetTimeSec += dt;
+        this.stats.hoverTickAccum += dt;
+        if (this.stats.hoverTickAccum >= 0.1) {
+          this.stats.hoverTickAccum -= 0.1;
+          this.stats.score += 35;
+          if (!this.weaponSystem.triggerHeld) {
+            this.stats.hits++;
+            this.stats.shotsFired++;
+            this.stats.headshots++;
+            this.stats.damage += 25;
+            this.stats.streak++;
+            this.stats.maxStreak = Math.max(this.stats.maxStreak, this.stats.streak);
+          }
+        }
+      } else {
+        this.stats.streak = 0;
+        this.stats.hoverTickAccum = 0;
+      }
+    }
+
     if (this.callbacks.onHudUpdate) {
       this.callbacks.onHudUpdate({
         stats: this.buildSummaryStats(),
@@ -325,6 +396,9 @@ export class GameSession {
         recoilPitchDeg: this.weaponSystem.recoilPitchDeg,
         isAds: this.weaponSystem.isAds,
         isKJumping: this.weaponSystem.isPlayerKJumping,
+        pureAim: this.weaponSystem.pureAim,
+        hoverTrack: Boolean(this.activeConfig.hoverTrack),
+        isOnTarget: this.stats.isOnTarget,
         fps: this.fpsCounter,
       });
     }
@@ -402,7 +476,9 @@ export class GameSession {
 
   buildSummaryStats() {
     const acc =
-      this.stats.shotsFired > 0
+      this.activeConfig?.hoverTrack && this.stats.trackingTimeSec > 0
+        ? Math.round((this.stats.onTargetTimeSec / this.stats.trackingTimeSec) * 1000) / 10
+        : this.stats.shotsFired > 0
         ? Math.round((this.stats.hits / this.stats.shotsFired) * 1000) / 10
         : 0;
     const hsPct =

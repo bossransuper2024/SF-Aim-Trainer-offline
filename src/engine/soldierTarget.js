@@ -82,7 +82,7 @@ export class SoldierTarget {
     this.pos = new THREE.Vector3();
     this.vel = new THREE.Vector3();
     this.baseZ = -18;
-    this.laneHalfWidth = 10.5;
+    this.laneHalfWidth = config.laneHalfWidth || 10.5;
     this.grounded = true;
     this.crouchTuck = 0; // 0 = standing, 1 = crouch/mid-air tuck
     this.strafeDir = Math.random() < 0.5 ? -1 : 1;

@@ -8,11 +8,15 @@ An offline-first **3D FPS Aim Trainer Progressive Web Application (PWA)** built 
 
 ## Features
 
-- **Offline-First PWA**: Precaches all 19 app files via `service-worker.js` (`sf-aim-trainer-v1.0.8`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
-- **7 Training Scenarios**:
+- **Offline-First PWA**: Precaches all 20 app files via `service-worker.js` (`sf-aim-trainer-v1.1.2`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
+- **Map Size & Bright Map Themes**:
+  - Switch between **Compact (CQB)**, **Standard Range**, **Large Range**, and **Wide Arena** sizes.
+  - Switch between **Bright Daylight** (default), **KovaaK's Bright Grid**, **CS:GO Dust Daylight**, and **Tactical Night** range themes.
+- **10 Training Scenarios**:
   - **K-Jump AI Duel**: Special Force style targets performing vertical hops, mid-air crouch tucks, and rapid air-strafe reversals.
   - **CS:GO Counter-Strafe**: Counter-Strike CT & T bots performing sharp A-D counter-strafe peeks, shot-stops, and tactical crouch-peeks.
   - **Idle Bots**: Stationary idle bots standing at range with customizable bot count (`1–12` bots).
+  - **KovaaK's 1wall6targets / Smooth Track (1 Orb L↔R) / Target Switch**: Classic KovaaK's neon 3D orb drills with zero-recoil `PURE AIM` and continuous 1-orb Left-Right Time-On-Target tracking.
   - **Static Grid Flick**: Stationary targets across staggered range lanes.
   - **Strafe Tracking**: Continuous lateral strafing targets with directional switches.
   - **Multi-Target Rush**: Four active targets combining strafes, forward pushes, and K-Jumps.

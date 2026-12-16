@@ -1,5 +1,28 @@
 # CHANGELOG.md
 
+## [1.1.2] - 2026-12-16
+### Changed
+- Updated **KovaaK's Smooth Track (1 Orb)** (`kovaaks_track`) to spawn **1 invincible orb** moving purely **left ↔ right** (`kovaak_lr`) at eye level (`y = 1.72m`) with continuous **hover-tracking + hold-fire** Time-On-Target % scoring (`ON TARGET ·` highlight) and `PURE AIM`.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.2`.
+
+## [1.1.1] - 2026-12-16
+### Fixed
+- Updated `service-worker.js` `install` handler to precache with `{ cache: 'reload' }` so PWA updates always pull fresh JS/CSS assets from the network rather than stale HTTP disk cache entries.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.1`.
+
+## [1.1.0] - 2026-12-16
+### Added
+- Added **Map Size** setting (`Compact (CQB)`, `Standard Range`, `Large Range`, `Wide Arena`) in `Training Range` and `src/engine/rangeBuilder.js`, scaling arena width, depth, wall height, distance markers, and bot strafe bounds.
+- Added **Map Theme** setting (`Bright Daylight` default, `KovaaK's Bright Grid`, `CS:GO Dust Daylight`, and `Tactical Night`) with brighter daytime lighting, sky, floor grids, and walls so targets stand out clearly.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.0`.
+
+## [1.0.9] - 2026-12-16
+### Added
+- Added **KovaaK's Mode** with 3 scenarios (`kovaaks_tile` **KovaaK's 1wall6targets**, `kovaaks_track` **KovaaK's Air Tracking**, and `kovaaks_switch` **KovaaK's Target Switch**).
+- Created `src/engine/kovaakTarget.js` rendering neon 3D sphere targets with rotating rings, hit flash feedback, and smooth 3D X/Y/Z air-gliding movement.
+- Added `pureAim` mode in `src/engine/weaponSystem.js` (zero recoil kick and zero spread for KovaaK's scenarios, shown as `PURE AIM` on the HUD), `KovaaK's Neon Orb` in `Bot Model Style`, and KovaaK's movement modes in `Custom Presets`.
+- Added `./src/engine/kovaakTarget.js` to `service-worker.js` precache (`20` cached assets) and bumped cache to `sf-aim-trainer-v1.0.9`.
+
 ## [1.0.8] - 2026-12-16
 ### Added
 - Added **Idle Bots** scenario (`idle_bots`) with stationary CS:GO/SF bots for flicking and multi-bot drills.

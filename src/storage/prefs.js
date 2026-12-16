@@ -9,6 +9,8 @@ const DEFAULT_PREFS = {
   botHpOverride: null,
   botCountOverride: null,
   botStyle: 'auto',
+  mapSize: 'standard',
+  mapTheme: 'tactical_day',
   infiniteAmmo: false,
   masterVolume: 0.65,
   muted: false,

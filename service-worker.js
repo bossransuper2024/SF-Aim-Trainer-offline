@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sf-aim-trainer-v1.0.8';
+const CACHE_NAME = 'sf-aim-trainer-v1.1.2';
 
 const PRECACHE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const PRECACHE_ASSETS = [
   './src/storage/db.js',
   './src/audio/sfx.js',
   './src/engine/rangeBuilder.js',
+  './src/engine/kovaakTarget.js',
   './src/engine/soldierTarget.js',
   './src/engine/weaponSystem.js',
   './src/engine/gameSession.js',
@@ -24,7 +25,13 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' }))
+        )
+      )
+    )
   );
 });
 

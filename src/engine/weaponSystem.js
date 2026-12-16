@@ -9,6 +9,7 @@ export class WeaponSystem {
     this.sensConfig = null;
     this.showViewmodel = true;
     this.infiniteAmmo = false;
+    this.pureAim = false;
 
     // Ammo & fire timing
     this.ammo = 30;
@@ -85,11 +86,12 @@ export class WeaponSystem {
     this.viewmodelGroup.position.set(0.22, -0.21, -0.38);
   }
 
-  configure(weapon, sensConfig, showViewmodel = true, infiniteAmmo = false) {
+  configure(weapon, sensConfig, showViewmodel = true, infiniteAmmo = false, pureAim = false) {
     this.weapon = weapon;
     this.sensConfig = sensConfig;
     this.showViewmodel = showViewmodel;
     this.infiniteAmmo = Boolean(infiniteAmmo);
+    this.pureAim = Boolean(pureAim);
     this.viewmodelGroup.visible = showViewmodel;
     this.resetState();
   }
@@ -155,7 +157,7 @@ export class WeaponSystem {
   }
 
   getCurrentSpreadDeg() {
-    if (!this.weapon) return 0;
+    if (!this.weapon || this.pureAim) return 0;
     const base = this.isAds ? this.weapon.adsSpreadDeg : this.weapon.baseSpreadDeg;
     const horizSpeed = Math.hypot(this.playerVel.x, this.playerVel.z);
     const moveRatio = Math.min(1, horizSpeed / 4.5);
@@ -370,18 +372,20 @@ export class WeaponSystem {
     const muzzleWorld = new THREE.Vector3();
     this.muzzlePoint.getWorldPosition(muzzleWorld);
 
-    // Apply recoil kick & spread bloom AFTER firing shot
-    const adsRecoilMult = this.isAds ? 0.78 : 1.0;
-    const vKick = this.weapon.recoilVertical * adsRecoilMult;
-    const hBias = Math.sin(this.shotIndexInBurst * 0.7) * 0.35;
-    const hKick = ((Math.random() * 2 - 1) + hBias) * this.weapon.recoilHorizontal * adsRecoilMult;
+    // Apply recoil kick & spread bloom AFTER firing shot (disabled in KovaaK Pure Aim mode)
+    if (!this.pureAim) {
+      const adsRecoilMult = this.isAds ? 0.78 : 1.0;
+      const vKick = this.weapon.recoilVertical * adsRecoilMult;
+      const hBias = Math.sin(this.shotIndexInBurst * 0.7) * 0.35;
+      const hKick = ((Math.random() * 2 - 1) + hBias) * this.weapon.recoilHorizontal * adsRecoilMult;
 
-    this.recoilPitchDeg = Math.min(18, this.recoilPitchDeg + vKick);
-    this.recoilYawDeg = Math.max(-10, Math.min(10, this.recoilYawDeg + hKick));
-    this.spreadBloomDeg = Math.min(
-      this.weapon.maxSpreadDeg,
-      this.spreadBloomDeg + this.weapon.spreadPerShotDeg
-    );
+      this.recoilPitchDeg = Math.min(18, this.recoilPitchDeg + vKick);
+      this.recoilYawDeg = Math.max(-10, Math.min(10, this.recoilYawDeg + hKick));
+      this.spreadBloomDeg = Math.min(
+        this.weapon.maxSpreadDeg,
+        this.spreadBloomDeg + this.weapon.spreadPerShotDeg
+      );
+    }
 
     this.viewmodelKickZ = 0.055;
     this.viewmodelKickRot = 0.085;
