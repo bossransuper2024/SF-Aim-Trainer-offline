@@ -206,7 +206,7 @@ export class GameSession {
 
     const sizeSpec = this.rangeFx.rebuild(
       prefs.mapSize || 'standard',
-      prefs.mapTheme || 'tactical_day'
+      prefs.mapTheme || 'sf1_training'
     );
     this.refreshEnvironmentObjects();
     this.activeConfig = {
@@ -215,12 +215,21 @@ export class GameSession {
       maxArenaDepth: Math.abs(sizeSpec.backZ) - 3,
     };
 
+    const stageBounds = {
+      minX: -(sizeSpec.halfWidth - 1.0),
+      maxX: sizeSpec.halfWidth - 1.0,
+      minZ: sizeSpec.backZ + 1.4,
+      maxZ: sizeSpec.frontZ - 1.2,
+    };
+
     this.weaponSystem.configure(
       weapon,
       sensConfig,
       prefs.showViewmodel !== false,
       Boolean(prefs.infiniteAmmo || scenarioConfig.invincible),
-      Boolean(scenarioConfig.pureAim)
+      Boolean(scenarioConfig.pureAim),
+      Boolean(prefs.freeWalk),
+      stageBounds
     );
     this.stats = this.createEmptySessionStats();
     this.stats.timeLeftSec = scenarioConfig.durationSec;
@@ -271,6 +280,7 @@ export class GameSession {
       this.prefs = prefs;
       this.weaponSystem.viewmodelGroup.visible = prefs.showViewmodel !== false;
       this.weaponSystem.infiniteAmmo = Boolean(prefs.infiniteAmmo);
+      this.weaponSystem.freeWalk = Boolean(prefs.freeWalk);
     }
   }
 
@@ -397,6 +407,7 @@ export class GameSession {
         isAds: this.weaponSystem.isAds,
         isKJumping: this.weaponSystem.isPlayerKJumping,
         pureAim: this.weaponSystem.pureAim,
+        freeWalk: this.weaponSystem.freeWalk,
         hoverTrack: Boolean(this.activeConfig.hoverTrack),
         isOnTarget: this.stats.isOnTarget,
         fps: this.fpsCounter,

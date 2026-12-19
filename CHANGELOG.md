@@ -1,5 +1,28 @@
 # CHANGELOG.md
 
+## [1.1.7] - 2026-12-19
+### Added
+- Added **Free Walk on Stage** (`freeWalk`) option in both the `Training Range` launch bar and the `Training Paused` overlay, removing the front firing-box movement limit so you can freely walk and K-Jump anywhere across the entire 3D stage/courtyard (scaled to the active `Map Size`) with `FREE WALK` shown on the HUD.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.7`.
+
+## [1.1.6] - 2026-12-19
+### Removed
+- Removed the grey forearm sleeve cylinder (`leftArm` / `leftGlove`) from the first-person rifle viewmodel in `src/engine/weaponSystem.js` so only the clean M4A1-S rifle silhouette renders.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.6`.
+
+## [1.1.5] - 2026-12-19
+### Improved
+- Rebuilt the `sf1` **SF-1 Soldier** character mesh in `src/engine/soldierTarget.js` (`buildSf1Mesh`) with tapered cylinders, articulated knee pivots & olive-grey curved knee pads, flared BDU jacket skirt, canvas-shaded face & BDU fabric textures, studded belt with tilted pouches & hip canteen, PASGT helmet with flared brim, `SF-1` plate & chin strap, articulated elbows with black gloves, and gold/black FAMAS bullpup rifle.
+- Removed the dark top overhang beam from `sf1_training` so the desert sky stays open as in Image 3, and joined the left sleeve smoothly to the gloved hand on the M4A1-S viewmodel.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.5`.
+
+## [1.1.4] - 2026-12-19
+### Added
+- **SF-1 Training Camp World (`sf1_training`)**: Added the desert courtyard training map in `src/engine/rangeBuilder.js` (sandy ground, two-story sandstone & block buildings with upper dark windows, double metal garage door, center doorway, wooden crates, right elevated catwalk balcony with metal ladder & spotter silhouette, and parked olive-drab military Humvee on the left), plus the Aim-Botz style upper steel/yellow overhang header beam.
+- **SF-1 Soldier Bot Model (`sf1`)**: Added the classic Special Force 1 soldier model in `src/engine/soldierTarget.js` (dark helmet with `SF-1` front badge & chin strap, slate-grey BDU uniform, olive-grey knee pads, tactical waist belt with pouches & hip canteen, black gloves, combat boots, FAMAS-style bullpup rifle, and bent-knee tactical stance), set as default on `K-Jump AI Duel`.
+- **First-Person Shooting Viewmodel (`src/engine/weaponSystem.js`)**: Upgraded the rifle viewmodel to match a tactical M4A1-S / carry-handle suppressor silhouette with slate-blue sleeve, gloved support hand, inward lower-right framing angle, and `1.82m` shooting eye height.
+- Bumped Service Worker cache to `sf-aim-trainer-v1.1.4`.
+
 ## [1.1.3] - 2026-12-17
 ### Changed
 - Updated `kovaak_lr` (`KovaaK's Smooth Track (1 Orb)`) in `src/engine/kovaakTarget.js` to sweep strictly straight left ↔ right at constant velocity (`0.5–10 m/s`) without random mid-lane reversals, reversing only at the arena boundaries.

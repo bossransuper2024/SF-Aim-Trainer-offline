@@ -201,7 +201,7 @@ export const SCENARIOS = [
     maxDistance: 26,
     headshotOnly: false,
     targetHp: 100,
-    defaultBotStyle: 'sf',
+    defaultBotStyle: 'sf1',
   },
   {
     id: 'csgo_bots',

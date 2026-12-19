@@ -254,8 +254,9 @@ function renderPlayView() {
   $('play-bot-speed-val').textContent = `${activeCfg.strafeSpeed} m/s`;
   $('play-bot-style').value = state.prefs.botStyle || 'auto';
   $('play-map-size').value = state.prefs.mapSize || 'standard';
-  $('play-map-theme').value = state.prefs.mapTheme || 'tactical_day';
+  $('play-map-theme').value = state.prefs.mapTheme || 'sf1_training';
   $('play-unli-ammo').checked = Boolean(state.prefs.infiniteAmmo);
+  $('play-free-walk').checked = Boolean(state.prefs.freeWalk);
 }
 
 function bindSlider(inputId, valId, suffix = '') {
@@ -558,7 +559,7 @@ function handleHudUpdate(hud) {
     ? `RELOADING (${hud.reloadTimer.toFixed(1)}s)`
     : `${hud.hoverTrack ? (hud.isOnTarget ? 'ON TARGET · ' : 'KEEP MOUSE ON ORB · ') : ''}${
         hud.pureAim ? 'PURE AIM · ' : ''
-      }${hud.isKJumping ? 'K-JUMP · ' : ''}${
+      }${hud.freeWalk ? 'FREE WALK · ' : ''}${hud.isKJumping ? 'K-JUMP · ' : ''}${
         hud.infiniteAmmo ? 'UNLI AMMO · ' : ''
       }Spread: ${hud.spreadDeg.toFixed(2)}°`;
 
@@ -589,6 +590,7 @@ function handlePauseChange(paused) {
     $('pause-sens').value = s.sensitivity;
     $('pause-sens-val').textContent = `${s.sensitivity}`;
     $('pause-unli-ammo').checked = Boolean(state.prefs.infiniteAmmo);
+    $('pause-free-walk').checked = Boolean(state.prefs.freeWalk);
   }
 }
 
@@ -800,6 +802,17 @@ function wireUIEvents() {
   $('play-unli-ammo').addEventListener('change', (e) => setInfiniteAmmo(e.target.checked));
   $('w-unli-ammo').addEventListener('change', (e) => setInfiniteAmmo(e.target.checked));
   $('pause-unli-ammo').addEventListener('change', (e) => setInfiniteAmmo(e.target.checked));
+
+  const setFreeWalk = (enabled) => {
+    state.prefs = savePrefs({ freeWalk: Boolean(enabled) });
+    $('play-free-walk').checked = Boolean(enabled);
+    $('pause-free-walk').checked = Boolean(enabled);
+    if (gameSession) {
+      gameSession.updateLiveSettings({ prefs: state.prefs });
+    }
+  };
+  $('play-free-walk').addEventListener('change', (e) => setFreeWalk(e.target.checked));
+  $('pause-free-walk').addEventListener('change', (e) => setFreeWalk(e.target.checked));
   $('play-preset-select').addEventListener('change', (e) => {
     state.prefs = savePrefs({
       activePresetId: e.target.value,
@@ -1106,7 +1119,10 @@ function wireUIEvents() {
     gameSession.activeWeapon.recoilVertical = parseFloat($('pause-recoil-v').value);
     gameSession.activeWeapon.recoilHorizontal = parseFloat($('pause-recoil-h').value);
     gameSession.activeSens.sensitivity = parseFloat($('pause-sens').value);
-    state.prefs = savePrefs({ infiniteAmmo: $('pause-unli-ammo').checked });
+    state.prefs = savePrefs({
+      infiniteAmmo: $('pause-unli-ammo').checked,
+      freeWalk: $('pause-free-walk').checked,
+    });
     gameSession.updateLiveSettings({
       weapon: gameSession.activeWeapon,
       sensConfig: gameSession.activeSens,

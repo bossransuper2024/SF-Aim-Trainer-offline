@@ -10,6 +10,8 @@ export class WeaponSystem {
     this.showViewmodel = true;
     this.infiniteAmmo = false;
     this.pureAim = false;
+    this.freeWalk = false;
+    this.stageBounds = { minX: -15.5, maxX: 15.5, minZ: -44.5, maxZ: 8.5 };
 
     // Ammo & fire timing
     this.ammo = 30;
@@ -35,7 +37,7 @@ export class WeaponSystem {
     this.basePitchRad = 0;
 
     // Player platform movement (WASD + Space + Shift Auto K-Jump)
-    this.playerPos = new THREE.Vector3(0, 1.68, 0);
+    this.playerPos = new THREE.Vector3(0, 1.82, 0);
     this.playerVel = new THREE.Vector3(0, 0, 0);
     this.playerGrounded = true;
     this.isPlayerKJumping = false;
@@ -48,26 +50,46 @@ export class WeaponSystem {
   }
 
   buildViewmodel() {
-    const gunMat = new THREE.MeshStandardMaterial({ color: '#1b222b', roughness: 0.42, metalness: 0.72 });
-    const accentMat = new THREE.MeshStandardMaterial({ color: '#39495c', roughness: 0.55, metalness: 0.45 });
-    const opticMat = new THREE.MeshStandardMaterial({ color: '#0d1117', roughness: 0.3, metalness: 0.8 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: '#2b3038', roughness: 0.42, metalness: 0.68 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.35, metalness: 0.8 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: '#1f2329', roughness: 0.72, metalness: 0.15 });
 
-    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.095, 0.42), gunMat);
-    receiver.position.set(0, 0, -0.05);
+    // Receiver & buffer stock (CS2 M4A1-S silhouette from Image 1)
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.088, 0.34), bodyMat);
+    receiver.position.set(0, 0, -0.04);
 
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.34, 10), opticMat);
+    const stockTube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.24, 10), bodyMat);
+    stockTube.rotation.x = Math.PI / 2;
+    stockTube.position.set(0, 0.015, 0.21);
+
+    // Classic M4 carry handle + rear sight aperture
+    const carryTop = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.022, 0.21), bodyMat);
+    carryTop.position.set(0, 0.078, -0.04);
+    const carryFrontPost = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.036, 0.03), bodyMat);
+    carryFrontPost.position.set(0, 0.055, -0.13);
+    const carryRearPost = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.036, 0.035), bodyMat);
+    carryRearPost.position.set(0, 0.055, 0.045);
+
+    // Ribbed handguard & cylindrical suppressor
+    const handguard = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.26, 12), gripMat);
+    handguard.rotation.x = Math.PI / 2;
+    handguard.position.set(0, 0.015, -0.32);
+
+    const frontSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.056, 0.032), darkMetalMat);
+    frontSightBase.position.set(0, 0.05, -0.42);
+
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.14, 10), darkMetalMat);
     barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, 0.02, -0.38);
+    barrel.position.set(0, 0.018, -0.49);
 
-    const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.068, 0.24), accentMat);
-    handguard.position.set(0, 0.01, -0.26);
+    const suppressor = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.22, 14), darkMetalMat);
+    suppressor.rotation.x = Math.PI / 2;
+    suppressor.position.set(0, 0.018, -0.64);
 
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.16, 0.072), opticMat);
-    mag.position.set(0, -0.1, -0.12);
-    mag.rotation.x = 0.22;
-
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.048, 0.1), opticMat);
-    sight.position.set(0, 0.072, -0.05);
+    // Magazine
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.14, 0.065), darkMetalMat);
+    mag.position.set(0, -0.095, -0.12);
+    mag.rotation.x = 0.16;
 
     const flashMat = new THREE.MeshBasicMaterial({
       color: '#ffd166',
@@ -75,23 +97,49 @@ export class WeaponSystem {
       opacity: 0,
       depthWrite: false,
     });
-    this.muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), flashMat);
-    this.muzzleFlash.position.set(0, 0.02, -0.57);
-    this.muzzleFlash.scale.set(1.0, 1.0, 2.2);
+    this.muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), flashMat);
+    this.muzzleFlash.position.set(0, 0.018, -0.76);
+    this.muzzleFlash.scale.set(0.9, 0.9, 2.0);
 
     this.muzzlePoint = new THREE.Object3D();
-    this.muzzlePoint.position.set(0, 0.02, -0.56);
+    this.muzzlePoint.position.set(0, 0.018, -0.75);
 
-    this.viewmodelGroup.add(receiver, barrel, handguard, mag, sight, this.muzzleFlash, this.muzzlePoint);
-    this.viewmodelGroup.position.set(0.22, -0.21, -0.38);
+    this.viewmodelGroup.add(
+      receiver,
+      stockTube,
+      carryTop,
+      carryFrontPost,
+      carryRearPost,
+      handguard,
+      frontSightBase,
+      barrel,
+      suppressor,
+      mag,
+      this.muzzleFlash,
+      this.muzzlePoint
+    );
+    this.viewmodelGroup.position.set(0.24, -0.2, -0.31);
+    this.viewmodelGroup.rotation.set(0.02, 0.085, 0.03);
   }
 
-  configure(weapon, sensConfig, showViewmodel = true, infiniteAmmo = false, pureAim = false) {
+  configure(
+    weapon,
+    sensConfig,
+    showViewmodel = true,
+    infiniteAmmo = false,
+    pureAim = false,
+    freeWalk = false,
+    stageBounds = null
+  ) {
     this.weapon = weapon;
     this.sensConfig = sensConfig;
     this.showViewmodel = showViewmodel;
     this.infiniteAmmo = Boolean(infiniteAmmo);
     this.pureAim = Boolean(pureAim);
+    this.freeWalk = Boolean(freeWalk);
+    if (stageBounds) {
+      this.stageBounds = stageBounds;
+    }
     this.viewmodelGroup.visible = showViewmodel;
     this.resetState();
   }
@@ -113,8 +161,8 @@ export class WeaponSystem {
     this.viewmodelKickRot = 0;
     this.muzzleFlashTimer = 0;
     this.baseYawRad = 0;
-    this.basePitchRad = 0;
-    this.playerPos.set(0, 1.68, 0);
+    this.basePitchRad = -0.03;
+    this.playerPos.set(0, 1.82, 0);
     this.playerVel.set(0, 0, 0);
     this.playerGrounded = true;
     this.isPlayerKJumping = false;
@@ -174,7 +222,8 @@ export class WeaponSystem {
     const strafe = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
     const isAutoKJump = Boolean(keys.ShiftLeft || keys.ShiftRight);
     this.isPlayerKJumping = isAutoKJump;
-    const moveSpeed = this.isAds ? 3.0 : isAutoKJump ? 5.9 : 4.5;
+    const baseWalkSpeed = this.freeWalk ? 5.8 : 4.5;
+    const moveSpeed = this.isAds ? 3.0 : isAutoKJump ? 6.2 : baseWalkSpeed;
 
     const sinY = Math.sin(this.baseYawRad);
     const cosY = Math.cos(this.baseYawRad);
@@ -198,11 +247,16 @@ export class WeaponSystem {
       this.playerVel.y -= (isAutoKJump ? 20.0 : 18.0) * dt;
     }
 
-    this.playerPos.x = Math.max(-4.5, Math.min(4.5, this.playerPos.x + this.playerVel.x * dt));
-    this.playerPos.z = Math.max(-1.6, Math.min(2.2, this.playerPos.z + this.playerVel.z * dt));
+    const minX = this.freeWalk ? this.stageBounds.minX : -4.5;
+    const maxX = this.freeWalk ? this.stageBounds.maxX : 4.5;
+    const minZ = this.freeWalk ? this.stageBounds.minZ : -1.6;
+    const maxZ = this.freeWalk ? this.stageBounds.maxZ : 2.2;
+
+    this.playerPos.x = Math.max(minX, Math.min(maxX, this.playerPos.x + this.playerVel.x * dt));
+    this.playerPos.z = Math.max(minZ, Math.min(maxZ, this.playerPos.z + this.playerVel.z * dt));
     this.playerPos.y += this.playerVel.y * dt;
-    if (this.playerPos.y <= 1.68) {
-      this.playerPos.y = 1.68;
+    if (this.playerPos.y <= 1.82) {
+      this.playerPos.y = 1.82;
       this.playerVel.y = 0;
       this.playerGrounded = true;
     }
@@ -260,14 +314,18 @@ export class WeaponSystem {
     this.viewmodelKickZ += (0 - this.viewmodelKickZ) * Math.min(1, 18 * dt);
     this.viewmodelKickRot += (0 - this.viewmodelKickRot) * Math.min(1, 18 * dt);
 
-    const hipPos = { x: 0.22, y: -0.21, z: -0.38 };
-    const adsPos = { x: 0.0, y: -0.145, z: -0.31 };
+    const hipPos = { x: 0.24, y: -0.2, z: -0.31 };
+    const adsPos = { x: 0.0, y: -0.145, z: -0.28 };
     this.viewmodelGroup.position.set(
       THREE.MathUtils.lerp(hipPos.x, adsPos.x, this.adsAlpha),
       THREE.MathUtils.lerp(hipPos.y, adsPos.y, this.adsAlpha) - (this.isReloading ? 0.12 : 0),
       THREE.MathUtils.lerp(hipPos.z, adsPos.z, this.adsAlpha) + this.viewmodelKickZ
     );
-    this.viewmodelGroup.rotation.x = this.viewmodelKickRot - (this.isReloading ? 0.35 : 0);
+    this.viewmodelGroup.rotation.set(
+      THREE.MathUtils.lerp(0.02, 0.0, this.adsAlpha) + this.viewmodelKickRot - (this.isReloading ? 0.35 : 0),
+      THREE.MathUtils.lerp(0.085, 0.0, this.adsAlpha),
+      THREE.MathUtils.lerp(0.03, 0.0, this.adsAlpha)
+    );
 
     if (this.muzzleFlashTimer > 0) {
       this.muzzleFlashTimer -= dt;

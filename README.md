@@ -8,10 +8,10 @@ An offline-first **3D FPS Aim Trainer Progressive Web Application (PWA)** built 
 
 ## Features
 
-- **Offline-First PWA**: Precaches all 20 app files via `service-worker.js` (`sf-aim-trainer-v1.1.3`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
+- **Offline-First PWA**: Precaches all 20 app files via `service-worker.js` (`sf-aim-trainer-v1.1.7`), supports standalone desktop installation via `manifest.json`, and requires zero external CDNs or backend APIs.
 - **Map Size & Bright Map Themes**:
   - Switch between **Compact (CQB)**, **Standard Range**, **Large Range**, and **Wide Arena** sizes.
-  - Switch between **Bright Daylight** (default), **KovaaK's Bright Grid**, **CS:GO Dust Daylight**, and **Tactical Night** range themes.
+  - Switch between **SF-1 Training Camp** (default desert courtyard with Humvee, catwalk & ladder), **Bright Daylight**, **KovaaK's Bright Grid**, **CS:GO Dust Daylight**, and **Tactical Night**.
 - **10 Training Scenarios**:
   - **K-Jump AI Duel**: Special Force style targets performing vertical hops, mid-air crouch tucks, and rapid air-strafe reversals.
   - **CS:GO Counter-Strafe**: Counter-Strike CT & T bots performing sharp A-D counter-strafe peeks, shot-stops, and tactical crouch-peeks.
@@ -26,7 +26,7 @@ An offline-first **3D FPS Aim Trainer Progressive Web Application (PWA)** built 
   - Built-in profiles: `M4A1 Tactical`, `AK-47 Kalash`, `K2 Special Force`, `FAMAS F1`, and `PSG-1 Marksman`, plus custom cloned profiles.
   - Tune RPM, body/headshot damage, magazine size, vertical/horizontal recoil, recoil recovery, hip/ADS spread, bloom, movement inaccuracy, and **Unlimited Ammo**.
 - **Quick Range & Aim Controls**:
-  - Adjust **Mouse Sensitivity**, **Enemy Near/Far Distance (m)**, **Bot HP (20–300 HP)**, **Unlimited Ammo**, FOV, and dynamic crosshair styling (`classic`, `cross`, `dot`).
+  - Adjust **Mouse Sensitivity**, **Enemy Near/Far Distance (m)**, **Bot HP (20–300 HP)**, **How Many Bots (`1–12`)**, **Orb / Bot Speed (`0.5–10 m/s`)**, **Unlimited Ammo**, **Free Walk on Stage** (roam the full 3D courtyard/arena without firing-box limits), FOV, and dynamic crosshair styling (`classic`, `cross`, `dot`).
 - **Offline Persistence & Backup**:
   - Stores training history, personal best records, lifetime stats, weapon profiles, sensitivity configs, and custom presets in **IndexedDB** (`sf_aim_trainer_db`) and UI preferences in `localStorage`.
   - Includes JSON backup export and import (`replace` or `merge`) in the **Offline & Backup** tab.

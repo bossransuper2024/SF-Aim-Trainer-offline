@@ -36,6 +36,34 @@ export const MAP_SIZES = {
 };
 
 export const MAP_THEMES = {
+  sf1_training: {
+    label: 'SF-1 Training Camp',
+    sky: '#b6ae99',
+    fogNear: 58,
+    fogFar: 145,
+    hemiSky: '#fff7e6',
+    hemiGround: '#8b7755',
+    hemiIntensity: 1.28,
+    sunColor: '#fff1d6',
+    sunIntensity: 1.55,
+    fillColor: '#e9dfc9',
+    fillIntensity: 0.72,
+    floorBg: '#b8a278',
+    floorMinor: 'rgba(92, 74, 46, 0.08)',
+    floorMajor: 'rgba(130, 106, 68, 0.14)',
+    wallTop: '#b7a685',
+    wallBottom: '#9b8b6c',
+    wallTrim: '#75684f',
+    wallGrid: 'rgba(60, 48, 30, 0.12)',
+    beam: '#6e6554',
+    strip: '#fff2d8',
+    crate: '#684e36',
+    crateTrim: '#4c3825',
+    firingLine: '#8b7350',
+    signBg: '#2e261b',
+    signText: '#f5e7c8',
+    isSf1Camp: true,
+  },
   tactical_day: {
     label: 'Bright Daylight',
     sky: '#9dc4e8',
@@ -146,6 +174,250 @@ export const MAP_THEMES = {
   },
 };
 
+function createSf1SandTexture(repeatX, repeatZ) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#b9a379';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Sandy courtyard patches & pebbles matching Image 3
+  for (let i = 0; i < 4200; i++) {
+    const x = (i * 97) % 512;
+    const y = (i * 193) % 512;
+    const w = (i % 5) + 1;
+    ctx.fillStyle =
+      i % 3 === 0
+        ? 'rgba(235, 220, 185, 0.14)'
+        : i % 3 === 1
+        ? 'rgba(110, 88, 54, 0.14)'
+        : 'rgba(82, 65, 39, 0.09)';
+    ctx.fillRect(x, y, w, w);
+  }
+
+  // Subtle dusty stone seam lines
+  ctx.strokeStyle = 'rgba(92, 74, 48, 0.09)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 0, 512, 512);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatZ);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createSf1BuildingTexture(repeatX) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  // Upper tan plaster
+  ctx.fillStyle = '#b8a888';
+  ctx.fillRect(0, 0, 512, 138);
+
+  // Lower stone-block course (Image 3 right wall)
+  ctx.fillStyle = '#a49576';
+  ctx.fillRect(0, 138, 512, 118);
+
+  // Weathering noise
+  for (let i = 0; i < 1800; i++) {
+    const x = (i * 73) % 512;
+    const y = (i * 139) % 256;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(65, 52, 34, 0.08)' : 'rgba(245, 235, 210, 0.06)';
+    ctx.fillRect(x, y, 3, 2);
+  }
+
+  // Block courses on lower wall
+  ctx.strokeStyle = 'rgba(72, 58, 38, 0.28)';
+  ctx.lineWidth = 2;
+  for (let y = 138; y < 256; y += 24) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
+    ctx.stroke();
+    const offset = ((y - 138) / 24) % 2 === 0 ? 0 : 32;
+    for (let x = offset; x < 512; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, Math.min(256, y + 24));
+      ctx.stroke();
+    }
+  }
+
+  // Dark upper story windows
+  for (let x = 36; x < 480; x += 128) {
+    ctx.fillStyle = '#6f6450';
+    ctx.fillRect(x - 4, 24, 56, 72);
+    ctx.fillStyle = '#2c2924';
+    ctx.fillRect(x + 2, 30, 44, 60);
+    ctx.fillStyle = '#47423a';
+    ctx.fillRect(x + 22, 30, 4, 60);
+    ctx.fillRect(x + 2, 58, 44, 4);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(repeatX, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildSf1Humvee(x, z) {
+  const humvee = new THREE.Group();
+  humvee.position.set(x, 0, z);
+  humvee.rotation.y = 0.22;
+
+  const oliveMat = new THREE.MeshStandardMaterial({ color: '#5b563c', roughness: 0.78, metalness: 0.22 });
+  const rustTrimMat = new THREE.MeshStandardMaterial({ color: '#4c3e2b', roughness: 0.85, metalness: 0.2 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: '#2b3036', roughness: 0.25, metalness: 0.55 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: '#1b1d20', roughness: 0.9, metalness: 0.08 });
+  const lampMat = new THREE.MeshBasicMaterial({ color: '#f3e3b4' });
+
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.75, 4.4), oliveMat);
+  chassis.position.y = 0.78;
+  chassis.castShadow = true;
+  chassis.receiveShadow = true;
+  chassis.userData.isEnvironment = true;
+
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.78, 2.25), oliveMat);
+  cab.position.set(0, 1.5, -0.35);
+  cab.castShadow = true;
+  cab.userData.isEnvironment = true;
+
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.35, 1.4), rustTrimMat);
+  hood.position.set(0, 1.18, 1.45);
+  hood.rotation.x = 0.12;
+  hood.userData.isEnvironment = true;
+
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.45, 0.08), glassMat);
+  windshield.position.set(0, 1.52, 0.78);
+  windshield.rotation.x = -0.22;
+
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.26, 0.28), rustTrimMat);
+  bumper.position.set(0, 0.62, 2.28);
+
+  const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 1.75), rustTrimMat);
+  roofRack.position.set(0, 1.98, -0.45);
+
+  for (const lx of [-0.72, 0.72]) {
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 10), lampMat);
+    lamp.rotation.x = Math.PI / 2;
+    lamp.position.set(lx, 0.92, 2.22);
+    humvee.add(lamp);
+  }
+
+  const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.38, 14);
+  for (const [wx, wz] of [
+    [-1.12, 1.48],
+    [1.12, 1.48],
+    [-1.12, -1.48],
+    [1.12, -1.48],
+  ]) {
+    const wheel = new THREE.Mesh(wheelGeo, tireMat);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(wx, 0.45, wz);
+    wheel.castShadow = true;
+    humvee.add(wheel);
+  }
+
+  humvee.add(chassis, cab, hood, windshield, bumper, roofRack);
+  return humvee;
+}
+
+function buildSf1CourtyardProps(rangeGroup, size, theme) {
+  const halfW = size.halfWidth;
+  const backZ = size.backZ;
+
+  // 1. Left-center double metal garage door on back wall (Image 3)
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#786c58', roughness: 0.85, metalness: 0.1 });
+  const doorMat = new THREE.MeshStandardMaterial({ color: '#8f846e', roughness: 0.7, metalness: 0.25 });
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#262420', roughness: 0.6, metalness: 0.4 });
+
+  const garageFrame = new THREE.Mesh(new THREE.BoxGeometry(5.2, 4.1, 0.45), frameMat);
+  garageFrame.position.set(-halfW * 0.32, 2.05, backZ + 0.52);
+  garageFrame.userData.isEnvironment = true;
+  const garageDoor = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.65, 0.52), doorMat);
+  garageDoor.position.set(-halfW * 0.32, 1.85, backZ + 0.54);
+  garageDoor.userData.isEnvironment = true;
+  const garageSeam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.6, 0.55), darkMetalMat);
+  garageSeam.position.set(-halfW * 0.32, 1.85, backZ + 0.56);
+  rangeGroup.add(garageFrame, garageDoor, garageSeam);
+
+  // 2. Center concrete doorway frame & dark interior (Image 3)
+  const doorwayOuter = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.45), frameMat);
+  doorwayOuter.position.set(0.3, 1.7, backZ + 0.52);
+  doorwayOuter.userData.isEnvironment = true;
+  const doorwayInner = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.95, 0.5), darkMetalMat);
+  doorwayInner.position.set(0.3, 1.48, backZ + 0.55);
+  doorwayInner.userData.isEnvironment = true;
+  rangeGroup.add(doorwayOuter, doorwayInner);
+
+  // 3. Wooden crate beside center door + stacked crates in left corner
+  const crateMat = new THREE.MeshStandardMaterial({ color: '#6b4d34', roughness: 0.88, metalness: 0.05 });
+  const crateTrimMat = new THREE.MeshStandardMaterial({ color: '#473220', roughness: 0.9, metalness: 0.05 });
+  const addCrate = (x, y, z, w, h, d) => {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateMat);
+    c.position.set(x, y, z);
+    c.castShadow = true;
+    c.receiveShadow = true;
+    c.userData.isEnvironment = true;
+    const t = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.12, d + 0.04), crateTrimMat);
+    t.position.set(x, y + h * 0.35, z);
+    rangeGroup.add(c, t);
+  };
+
+  addCrate(3.4, 1.0, backZ + 1.4, 1.9, 2.0, 1.6);
+  addCrate(-halfW + 1.9, 1.5, backZ + 1.6, 2.6, 3.0, 2.2);
+  addCrate(-halfW + 4.0, 1.1, backZ + 1.5, 1.8, 2.2, 1.8);
+
+  // 4. Right elevated catwalk balcony + ladder + crouched spotter silhouette (Image 3)
+  const balconyX = halfW * 0.56;
+  const balconyW = halfW * 0.82;
+  const balcony = new THREE.Mesh(new THREE.BoxGeometry(balconyW, 0.36, 2.8), frameMat);
+  balcony.position.set(balconyX, 4.15, backZ + 1.5);
+  balcony.castShadow = true;
+  balcony.receiveShadow = true;
+  balcony.userData.isEnvironment = true;
+  rangeGroup.add(balcony);
+
+  // Ladder on balcony edge
+  const ladderX = balconyX - balconyW * 0.25;
+  const ladderZ = backZ + 2.95;
+  for (const rx of [-0.34, 0.34]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.4, 0.06), darkMetalMat);
+    rail.position.set(ladderX + rx, 2.2, ladderZ);
+    rangeGroup.add(rail);
+  }
+  for (let ry = 0.45; ry <= 4.1; ry += 0.45) {
+    const rung = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.05), darkMetalMat);
+    rung.position.set(ladderX, ry, ladderZ);
+    rangeGroup.add(rung);
+  }
+
+  // Spotter silhouette on top of balcony (Image 3 detail)
+  const spotterBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.58, 0.3), darkMetalMat);
+  spotterBody.position.set(ladderX + 0.55, 4.62, backZ + 1.6);
+  const spotterHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), darkMetalMat);
+  spotterHead.position.set(ladderX + 0.55, 5.04, backZ + 1.6);
+  rangeGroup.add(spotterBody, spotterHead);
+
+  // 5. Right-side building doorway (Image 3)
+  const rightDoorOuter = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 2.4), frameMat);
+  rightDoorOuter.position.set(halfW - 0.46, 1.6, backZ + 12.0);
+  const rightDoorInner = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.8, 1.8), darkMetalMat);
+  rightDoorInner.position.set(halfW - 0.49, 1.4, backZ + 12.0);
+  rangeGroup.add(rightDoorOuter, rightDoorInner);
+
+  // 6. Parked Military Humvee on left side (Image 2 & Image 3)
+  rangeGroup.add(buildSf1Humvee(-halfW + 2.4, backZ + 6.4));
+}
+
 function createGridTexture(theme, repeatX, repeatZ) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -239,7 +511,7 @@ function createDistanceSignTexture(label, theme) {
   return tex;
 }
 
-export function buildTrainingRange(scene, initialSize = 'standard', initialTheme = 'tactical_day') {
+export function buildTrainingRange(scene, initialSize = 'standard', initialTheme = 'sf1_training') {
   const rangeGroup = new THREE.Group();
   scene.add(rangeGroup);
 
@@ -250,22 +522,26 @@ export function buildTrainingRange(scene, initialSize = 'standard', initialTheme
     while (group.children.length > 0) {
       const child = group.children[0];
       group.remove(child);
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        for (const m of mats) {
-          if (m.map) m.map.dispose();
-          m.dispose();
-        }
+      if (child.traverse) {
+        child.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            for (const m of mats) {
+              if (m.map) m.map.dispose();
+              m.dispose();
+            }
+          }
+        });
       }
     }
   }
 
-  function rebuild(sizeKey = 'standard', themeKey = 'tactical_day') {
+  function rebuild(sizeKey = 'standard', themeKey = 'sf1_training') {
     disposeGroupChildren(rangeGroup);
 
     const size = MAP_SIZES[sizeKey] || MAP_SIZES.standard;
-    const theme = MAP_THEMES[themeKey] || MAP_THEMES.tactical_day;
+    const theme = MAP_THEMES[themeKey] || MAP_THEMES.sf1_training;
     currentSizeSpec = size;
 
     const width = size.halfWidth * 2;
@@ -297,9 +573,11 @@ export function buildTrainingRange(scene, initialSize = 'standard', initialTheme
     // Floor
     const floorGeo = new THREE.PlaneGeometry(width + 10, length + 10);
     const floorMat = new THREE.MeshStandardMaterial({
-      map: createGridTexture(theme, Math.round(width / 2.2), Math.round(length / 2.5)),
-      roughness: 0.85,
-      metalness: 0.05,
+      map: theme.isSf1Camp
+        ? createSf1SandTexture(Math.round(width / 3.5), Math.round(length / 3.5))
+        : createGridTexture(theme, Math.round(width / 2.2), Math.round(length / 2.5)),
+      roughness: theme.isSf1Camp ? 0.94 : 0.85,
+      metalness: 0.04,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -308,116 +586,142 @@ export function buildTrainingRange(scene, initialSize = 'standard', initialTheme
     floor.userData.isEnvironment = true;
     rangeGroup.add(floor);
 
-    // Shooting platform line
-    const lineMat = new THREE.MeshBasicMaterial({ color: theme.firingLine });
-    const firingLine = new THREE.Mesh(new THREE.PlaneGeometry(width - 4, 0.14), lineMat);
-    firingLine.rotation.x = -Math.PI / 2;
-    firingLine.position.set(0, 0.015, -2.2);
-    rangeGroup.add(firingLine);
-
     // Side walls & back wall
+    const wallHeight = theme.isSf1Camp ? Math.max(size.wallHeight, 10.5) : size.wallHeight;
     const sideWallMat = new THREE.MeshStandardMaterial({
-      map: createWallTexture(theme, Math.max(4, Math.round(length / 10))),
-      roughness: 0.78,
-      metalness: 0.1,
+      map: theme.isSf1Camp
+        ? createSf1BuildingTexture(Math.max(3, Math.round(length / 13)))
+        : createWallTexture(theme, Math.max(4, Math.round(length / 10))),
+      roughness: 0.82,
+      metalness: 0.08,
     });
     const backWallMat = new THREE.MeshStandardMaterial({
-      map: createWallTexture(theme, Math.max(3, Math.round(width / 8))),
-      roughness: 0.78,
-      metalness: 0.1,
+      map: theme.isSf1Camp
+        ? createSf1BuildingTexture(Math.max(2, Math.round(width / 12)))
+        : createWallTexture(theme, Math.max(3, Math.round(width / 8))),
+      roughness: 0.82,
+      metalness: 0.08,
     });
 
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, size.wallHeight, length), sideWallMat);
-    leftWall.position.set(-size.halfWidth, size.wallHeight * 0.5, centerZ);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, wallHeight, length), sideWallMat);
+    leftWall.position.set(-size.halfWidth, wallHeight * 0.5, centerZ);
     leftWall.receiveShadow = true;
     leftWall.userData.isEnvironment = true;
     rangeGroup.add(leftWall);
 
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, size.wallHeight, length), sideWallMat);
-    rightWall.position.set(size.halfWidth, size.wallHeight * 0.5, centerZ);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, wallHeight, length), sideWallMat);
+    rightWall.position.set(size.halfWidth, wallHeight * 0.5, centerZ);
     rightWall.receiveShadow = true;
     rightWall.userData.isEnvironment = true;
     rangeGroup.add(rightWall);
 
     const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(width + 1, size.wallHeight + 1, 1.0),
+      new THREE.BoxGeometry(width + 1, wallHeight + 1, 1.0),
       backWallMat
     );
-    backWall.position.set(0, (size.wallHeight + 1) * 0.5, size.backZ);
+    backWall.position.set(0, (wallHeight + 1) * 0.5, size.backZ);
     backWall.receiveShadow = true;
     backWall.userData.isEnvironment = true;
     rangeGroup.add(backWall);
 
-    // Overhead beams + bright strips
-    const beamMat = new THREE.MeshStandardMaterial({
-      color: theme.beam,
-      roughness: 0.6,
-      metalness: 0.35,
-    });
-    const stripMat = new THREE.MeshBasicMaterial({ color: theme.strip });
-    for (let z = -6; z >= size.backZ + 4; z -= 10) {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(width - 0.5, 0.4, 0.6), beamMat);
-      beam.position.set(0, size.wallHeight - 0.25, z);
-      rangeGroup.add(beam);
-
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(width * 0.62, 0.08, 0.28), stripMat);
-      strip.position.set(0, size.wallHeight - 0.48, z);
-      rangeGroup.add(strip);
-    }
-
-    // Distance markers (every 10m up to back wall)
-    const distLineMat = new THREE.MeshBasicMaterial({
-      color: theme.wallTrim,
-      transparent: true,
-      opacity: 0.52,
-    });
-    for (let dist = 10; dist <= Math.abs(size.backZ) - 4; dist += 10) {
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(width - 2, 0.1), distLineMat);
-      strip.rotation.x = -Math.PI / 2;
-      strip.position.set(0, 0.012, -dist);
-      rangeGroup.add(strip);
-
-      const signMat = new THREE.MeshBasicMaterial({
-        map: createDistanceSignTexture(`${dist}M`, theme),
+    // Image-1 Aim-Botz shooting box header beam (used in Tactical Day / Night; SF-1 Camp & KovaaK's stay open-sky like Image 3)
+    if (!theme.isSf1Camp && themeKey !== 'kovaaks_bright') {
+      const headerMat = new THREE.MeshStandardMaterial({
+        color: '#9aa5b1',
+        roughness: 0.55,
+        metalness: 0.3,
       });
-      for (const side of [-size.halfWidth + 0.55, size.halfWidth - 0.55]) {
-        const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.8), signMat);
-        sign.position.set(side, 2.4, -dist);
-        sign.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        rangeGroup.add(sign);
-      }
+      const headerRim = new THREE.Mesh(new THREE.BoxGeometry(width, 0.24, 0.9), headerMat);
+      headerRim.position.set(0, 3.45, -1.75);
+      rangeGroup.add(headerRim);
+
+      const stripeMat = new THREE.MeshBasicMaterial({ color: '#eab308' });
+      const headerStripe = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, 0.04), stripeMat);
+      headerStripe.position.set(0, 3.36, -1.29);
+      rangeGroup.add(headerStripe);
     }
 
-    // Tactical side crates scaled near outer edges so center target lanes stay clear
-    const crateMat = new THREE.MeshStandardMaterial({
-      color: theme.crate,
-      roughness: 0.72,
-      metalness: 0.18,
-    });
-    const crateTrimMat = new THREE.MeshStandardMaterial({
-      color: theme.crateTrim,
-      roughness: 0.5,
-      metalness: 0.25,
-    });
+    if (theme.isSf1Camp) {
+      buildSf1CourtyardProps(rangeGroup, size, theme);
+    } else {
+      // Shooting platform line
+      const lineMat = new THREE.MeshBasicMaterial({ color: theme.firingLine });
+      const firingLine = new THREE.Mesh(new THREE.PlaneGeometry(width - 4, 0.14), lineMat);
+      firingLine.rotation.x = -Math.PI / 2;
+      firingLine.position.set(0, 0.015, -2.2);
+      rangeGroup.add(firingLine);
 
-    const edgeX = size.halfWidth - 3.4;
-    const crateSpecs = [
-      [-edgeX, 0.75, -13, 2.2, 1.5, 1.4],
-      [edgeX, 0.75, -16, 2.2, 1.5, 1.4],
-      [-edgeX + 0.8, 1.0, Math.max(size.backZ + 6, -28), 2.5, 2.0, 1.6],
-      [edgeX - 0.8, 1.0, Math.max(size.backZ + 6, -31), 2.5, 2.0, 1.6],
-    ];
-    for (const [x, y, z, w, h, d] of crateSpecs) {
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateMat);
-      crate.position.set(x, y, z);
-      crate.castShadow = true;
-      crate.receiveShadow = true;
-      crate.userData.isEnvironment = true;
-      rangeGroup.add(crate);
+      // Overhead beams + bright strips
+      const beamMat = new THREE.MeshStandardMaterial({
+        color: theme.beam,
+        roughness: 0.6,
+        metalness: 0.35,
+      });
+      const stripMat = new THREE.MeshBasicMaterial({ color: theme.strip });
+      for (let z = -6; z >= size.backZ + 4; z -= 10) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(width - 0.5, 0.4, 0.6), beamMat);
+        beam.position.set(0, size.wallHeight - 0.25, z);
+        rangeGroup.add(beam);
 
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.1, d + 0.04), crateTrimMat);
-      trim.position.set(x, y + h * 0.32, z);
-      rangeGroup.add(trim);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(width * 0.62, 0.08, 0.28), stripMat);
+        strip.position.set(0, size.wallHeight - 0.48, z);
+        rangeGroup.add(strip);
+      }
+
+      // Distance markers (every 10m up to back wall)
+      const distLineMat = new THREE.MeshBasicMaterial({
+        color: theme.wallTrim,
+        transparent: true,
+        opacity: 0.52,
+      });
+      for (let dist = 10; dist <= Math.abs(size.backZ) - 4; dist += 10) {
+        const strip = new THREE.Mesh(new THREE.PlaneGeometry(width - 2, 0.1), distLineMat);
+        strip.rotation.x = -Math.PI / 2;
+        strip.position.set(0, 0.012, -dist);
+        rangeGroup.add(strip);
+
+        const signMat = new THREE.MeshBasicMaterial({
+          map: createDistanceSignTexture(`${dist}M`, theme),
+        });
+        for (const side of [-size.halfWidth + 0.55, size.halfWidth - 0.55]) {
+          const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.8), signMat);
+          sign.position.set(side, 2.4, -dist);
+          sign.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+          rangeGroup.add(sign);
+        }
+      }
+
+      // Tactical side crates scaled near outer edges so center target lanes stay clear
+      const crateMat = new THREE.MeshStandardMaterial({
+        color: theme.crate,
+        roughness: 0.72,
+        metalness: 0.18,
+      });
+      const crateTrimMat = new THREE.MeshStandardMaterial({
+        color: theme.crateTrim,
+        roughness: 0.5,
+        metalness: 0.25,
+      });
+
+      const edgeX = size.halfWidth - 3.4;
+      const crateSpecs = [
+        [-edgeX, 0.75, -13, 2.2, 1.5, 1.4],
+        [edgeX, 0.75, -16, 2.2, 1.5, 1.4],
+        [-edgeX + 0.8, 1.0, Math.max(size.backZ + 6, -28), 2.5, 2.0, 1.6],
+        [edgeX - 0.8, 1.0, Math.max(size.backZ + 6, -31), 2.5, 2.0, 1.6],
+      ];
+      for (const [x, y, z, w, h, d] of crateSpecs) {
+        const crate = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateMat);
+        crate.position.set(x, y, z);
+        crate.castShadow = true;
+        crate.receiveShadow = true;
+        crate.userData.isEnvironment = true;
+        rangeGroup.add(crate);
+
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.1, d + 0.04), crateTrimMat);
+        trim.position.set(x, y + h * 0.32, z);
+        rangeGroup.add(trim);
+      }
     }
 
     return currentSizeSpec;

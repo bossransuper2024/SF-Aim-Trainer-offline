@@ -130,6 +130,7 @@
                 <label for="play-bot-style">Bot Model Style</label>
                 <select id="play-bot-style">
                   <option value="auto">Scenario Default</option>
+                  <option value="sf1">SF-1 Soldier (Helmet &amp; Gear)</option>
                   <option value="kovaak_orb">KovaaK's Neon Orb</option>
                   <option value="csgo_mixed">CS:GO Bots (CT &amp; T)</option>
                   <option value="csgo_ct">CS:GO Counter-Terrorist (CT)</option>
@@ -149,6 +150,7 @@
               <div class="field">
                 <label for="play-map-theme">Map Theme</label>
                 <select id="play-map-theme">
+                  <option value="sf1_training">SF-1 Training Camp</option>
                   <option value="tactical_day">Bright Daylight</option>
                   <option value="kovaaks_bright">KovaaK's Bright Grid</option>
                   <option value="desert_dust">CS:GO Dust Daylight</option>
@@ -158,6 +160,11 @@
               <div class="field" style="justify-content: flex-end; min-width: 150px">
                 <label class="checkbox-row" style="padding: 8px 0">
                   <input id="play-unli-ammo" type="checkbox" /> Unlimited Ammo
+                </label>
+              </div>
+              <div class="field" style="justify-content: flex-end; min-width: 185px">
+                <label class="checkbox-row" style="padding: 8px 0">
+                  <input id="play-free-walk" type="checkbox" /> Free Walk on Stage
                 </label>
               </div>
             </div>
@@ -680,6 +687,9 @@
           <div class="field" style="justify-content: flex-end">
             <label class="checkbox-row" style="padding: 8px 0">
               <input id="pause-unli-ammo" type="checkbox" /> Unlimited Ammo
+            </label>
+            <label class="checkbox-row" style="padding: 4px 0">
+              <input id="pause-free-walk" type="checkbox" /> Free Walk on Stage
             </label>
           </div>
         </div>
